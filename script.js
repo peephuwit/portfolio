@@ -6318,12 +6318,23 @@ function init3DLanyardWebGL() {
   async function initRapierPhysics() {
     if (isRapierActive || isRapierInitializing) return;
     if (typeof window.RAPIER === 'undefined') {
+      // Load the 4.4MB physics engine lazily so it no longer blocks the deferred scripts (and the loader) from running
+      if (!document.getElementById('rapierScript')) {
+        const s = document.createElement('script');
+        s.id = 'rapierScript';
+        s.src = 'rapier.min.js';
+        s.async = true;
+        document.head.appendChild(s);
+      }
       setTimeout(initRapierPhysics, 40);
       return;
     }
+    // If the card already dropped using the built-in Verlet fallback (slow connection), keep it: switching now would make it jump
+    if (window._verletDropped) return;
     isRapierInitializing = true;
     try {
       await window.RAPIER.init();
+      if (window._verletDropped) { isRapierInitializing = false; return; }
       const R = window.RAPIER;
       // Authentic Rapier WASM: 24 solver iterations to prevent joint stretch (rope stays at exact 3.0 length)
       rapierWorld = new R.World({ x: 0, y: -40.0, z: 0 });
@@ -6386,7 +6397,7 @@ function init3DLanyardWebGL() {
       window.rapierWorld = rapierWorld;
       console.log('3D Lanyard: Genuine Rapier 3D WASM initialized & running (100% original App.js physics)!');
 
-      if (pendingDrop || !isCurrentlyWelcome || window._pendingBadgeDrop) {
+      if (window._pendingBadgeDrop) {
         if (window.triggerBadgeDrop) window.triggerBadgeDrop();
       }
     } catch (e) {
@@ -6661,6 +6672,7 @@ function init3DLanyardWebGL() {
 
   window.triggerBadgeDrop = function() {
     window._pendingBadgeDrop = false;
+    if (!isRapierActive) window._verletDropped = true;
     isBadgeInView = true;
     isSceneVisible = true;
     pendingDrop = true;
@@ -6954,12 +6966,7 @@ function init3DLanyardWebGL() {
       }
 
       cardGroup.position.copy(cardPos);
-      if (!isDragging) {
-        const hoverEuler = new THREE.Euler(-mouseScreenY * 0.025, mouseScreenX * 0.03, 0, 'YXZ');
-        cardGroup.quaternion.copy(cardQuat).multiply(new THREE.Quaternion().setFromEuler(hoverEuler));
-      } else {
-        cardGroup.quaternion.copy(cardQuat);
-      }
+      cardGroup.quaternion.copy(cardQuat);
 
       splineCurve.points[0].copy(j3.pos);
       splineCurve.points[1].copy(j2.pos);
