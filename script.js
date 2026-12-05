@@ -6898,6 +6898,21 @@ function init3DLanyardWebGL() {
       const attachLocalY = STRAP_ATTACH_Y; // 1.45
 
       if (isDragging) {
+        // Follow the pointer (same projection and strap-reach limit as the Rapier branch)
+        _dragVec.set(mouse.x, mouse.y, 0.5).unproject(camera);
+        _dragDir.copy(_dragVec).sub(camera.position).normalize();
+        _dragVec.add(_dragDir.multiplyScalar(camera.position.length()));
+        let tx = _dragVec.x - draggedOffset.x;
+        let ty = _dragVec.y - draggedOffset.y;
+        const rDx = tx - ANCHOR_POS.x;
+        const rDy = ty + STRAP_ATTACH_Y - ANCHOR_POS.y;
+        const rDist = Math.hypot(rDx, rDy);
+        if (rDist > 3.0) {
+          tx = ANCHOR_POS.x + rDx * (3.0 / rDist);
+          ty = ANCHOR_POS.y + rDy * (3.0 / rDist) - STRAP_ATTACH_Y;
+        }
+        targetCardPos.set(tx, ty, cardPos.z);
+
         const prevPos = cardPos.clone();
         cardPos.lerp(targetCardPos, Math.min(1.0, 28 * dt));
         cardVel.subVectors(cardPos, prevPos).divideScalar(dt);

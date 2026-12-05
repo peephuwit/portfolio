@@ -1,19 +1,11 @@
 /* ==========================================================================
    Typography & Font Declarations
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Athiti:wght@300;400;500;600;700&display=swap');
+/* Athiti is loaded by the <link> in index.html (no duplicate @import here) */
 
 @font-face {
   font-family: 'Anton';
   src: url('font/Anton.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Kinnari';
-  src: url('font/Kinnari.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
