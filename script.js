@@ -7169,3 +7169,80 @@ function preventPageZoom() {
     else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && !armed) arm();
   }).observe(layout, { attributes: true, attributeFilter: ['class'] });
 })();
+
+// ---- Certificates: vertical scroll drives a pinned horizontal track; click a card for full view ----
+(function () {
+  function init() {
+    const scroller = document.getElementById('homeScreen');
+    const pane = document.getElementById('tab-certificates');
+    const pin = document.getElementById('certPin');
+    const track = document.getElementById('certTrack');
+    const bar = document.getElementById('certProgressBar');
+    if (!scroller || !pane || !pin || !track) return;
+    const sticky = pin.querySelector('.cert-sticky');
+    let distance = 0;
+    let queued = false;
+
+    function measure() {
+      if (!pane.classList.contains('active')) return;
+      // Track runs edge to edge; pad it so the first and last cards line up with the content column
+      const gutter = Math.max(16, Math.round(pin.getBoundingClientRect().left - sticky.getBoundingClientRect().left));
+      track.style.paddingLeft = track.style.paddingRight = gutter + 'px';
+      distance = Math.max(0, track.scrollWidth - sticky.clientWidth);
+      pin.style.height = (sticky.offsetHeight + distance) + 'px';
+      update();
+    }
+    function update() {
+      queued = false;
+      if (!pane.classList.contains('active')) return;
+      const top = parseFloat(getComputedStyle(sticky).top) || 0;
+      const p = distance ? Math.min(1, Math.max(0, (top - pin.getBoundingClientRect().top) / distance)) : 0;
+      track.style.transform = 'translate3d(' + (-p * distance) + 'px,0,0)';
+      if (bar) bar.style.transform = 'scaleX(' + p + ')';
+    }
+    function onScroll() {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure);
+    new MutationObserver(() => requestAnimationFrame(measure)).observe(pane, { attributes: true, attributeFilter: ['class'] });
+    track.querySelectorAll('img').forEach(img => { if (!img.complete) img.addEventListener('load', measure, { once: true }); });
+    if (document.fonts) document.fonts.ready.then(measure);
+    measure();
+
+    // Lightbox
+    const box = document.getElementById('certLightbox');
+    const boxImg = document.getElementById('certLightboxImg');
+    const caption = document.getElementById('certLightboxCaption');
+    const closeBtn = document.getElementById('certLightboxClose');
+    if (!box) return;
+    let lastFocus = null;
+    let prevOverflow = '';
+    function open(card) {
+      lastFocus = card;
+      boxImg.src = card.dataset.full;
+      boxImg.alt = card.dataset.title + ' certificate';
+      caption.textContent = card.dataset.issuer + ' · ' + card.dataset.title;
+      prevOverflow = scroller.style.overflowY;
+      scroller.style.overflowY = 'hidden';
+      box.hidden = false;
+      requestAnimationFrame(() => box.classList.add('is-open'));
+      closeBtn.focus();
+    }
+    function close() {
+      box.classList.remove('is-open');
+      scroller.style.overflowY = prevOverflow;
+      setTimeout(() => { box.hidden = true; boxImg.removeAttribute('src'); }, 300);
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    }
+    track.addEventListener('click', (e) => {
+      const card = e.target.closest('.cert-card');
+      if (card) open(card);
+    });
+    closeBtn.addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('cert-lightbox-figure')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

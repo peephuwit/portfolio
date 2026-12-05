@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Athiti:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6.5">
+  <link rel="stylesheet" href="style.css?v=6.8">
   <style>
     /* Absolute override: prevent any modal image / container scale or expanding */
     .project-modal-container,
@@ -906,8 +906,41 @@
 
           <!-- Tab Content 2: Certificates (Placeholder) -->
           <div class="portfolio-tab-pane" id="tab-certificates">
-            <div class="tab-empty-state">
-              <p class="empty-text">xxx</p>
+            <!-- Pinned horizontal track: vertical scrolling moves the certificates sideways -->
+            <div class="cert-pin" id="certPin">
+              <div class="cert-sticky">
+                <div class="cert-track" id="certTrack">
+                  <button type="button" class="cert-card" data-full="theme/cert/react.webp" data-title="Frontend Developer (React)" data-issuer="HackerRank" aria-label="View Frontend Developer (React) certificate">
+                    <span class="cert-thumb"><img src="theme/cert/react-thumb.webp" alt="Frontend Developer (React) certificate" loading="lazy" decoding="async" width="640" height="487"></span>
+                    <span class="cert-meta"><span class="cert-issuer">HackerRank</span><span class="cert-title">Frontend Developer (React)</span><span class="cert-date">Dec 2026</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/problem-solving.webp" data-title="Problem Solving (Intermediate)" data-issuer="HackerRank" aria-label="View Problem Solving (Intermediate) certificate">
+                    <span class="cert-thumb"><img src="theme/cert/problem-solving-thumb.webp" alt="Problem Solving (Intermediate) certificate" loading="lazy" decoding="async" width="640" height="487"></span>
+                    <span class="cert-meta"><span class="cert-issuer">HackerRank</span><span class="cert-title">Problem Solving (Intermediate)</span><span class="cert-date">Dec 2026</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/javascript.webp" data-title="JavaScript (Intermediate)" data-issuer="HackerRank" aria-label="View JavaScript (Intermediate) certificate">
+                    <span class="cert-thumb"><img src="theme/cert/javascript-thumb.webp" alt="JavaScript (Intermediate) certificate" loading="lazy" decoding="async" width="640" height="487"></span>
+                    <span class="cert-meta"><span class="cert-issuer">HackerRank</span><span class="cert-title">JavaScript (Intermediate)</span><span class="cert-date">Dec 2026</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/nodejs.webp" data-title="Node.js (Intermediate)" data-issuer="HackerRank" aria-label="View Node.js (Intermediate) certificate">
+                    <span class="cert-thumb"><img src="theme/cert/nodejs-thumb.webp" alt="Node.js (Intermediate) certificate" loading="lazy" decoding="async" width="640" height="487"></span>
+                    <span class="cert-meta"><span class="cert-issuer">HackerRank</span><span class="cert-title">Node.js (Intermediate)</span><span class="cert-date">Dec 2026</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/oracle-sql.webp" data-title="Database Programming with SQL" data-issuer="Oracle Academy" aria-label="View Database Programming with SQL certificate">
+                    <span class="cert-thumb"><img src="theme/cert/oracle-sql-thumb.webp" alt="Database Programming with SQL certificate" loading="lazy" decoding="async" width="640" height="494"></span>
+                    <span class="cert-meta"><span class="cert-issuer">Oracle Academy</span><span class="cert-title">Database Programming with SQL</span><span class="cert-date">Oct 2025</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/python.webp" data-title="Python (Basic)" data-issuer="HackerRank" aria-label="View Python (Basic) certificate">
+                    <span class="cert-thumb"><img src="theme/cert/python-thumb.webp" alt="Python (Basic) certificate" loading="lazy" decoding="async" width="640" height="487"></span>
+                    <span class="cert-meta"><span class="cert-issuer">HackerRank</span><span class="cert-title">Python (Basic)</span><span class="cert-date">Dec 2026</span></span>
+                  </button>
+                  <button type="button" class="cert-card" data-full="theme/cert/fortinet.webp" data-title="Security Awareness" data-issuer="Fortinet" aria-label="View Security Awareness certificate">
+                    <span class="cert-thumb"><img src="theme/cert/fortinet-thumb.webp" alt="Security Awareness certificate" loading="lazy" decoding="async" width="640" height="453"></span>
+                    <span class="cert-meta"><span class="cert-issuer">Fortinet</span><span class="cert-title">Security Awareness</span><span class="cert-date">Apr 2023</span></span>
+                  </button>
+                </div>
+                <div class="cert-progress" aria-hidden="true"><span id="certProgressBar"></span></div>
+              </div>
             </div>
           </div>
 
@@ -1212,7 +1245,16 @@
     </div>
   </div>
 
-  <script defer src="script.js?v=6.4"></script>
+  <!-- Certificate full-view lightbox -->
+  <div class="cert-lightbox" id="certLightbox" role="dialog" aria-modal="true" aria-label="Certificate" hidden>
+    <button type="button" class="cert-lightbox-close" id="certLightboxClose" aria-label="Close">&times;</button>
+    <figure class="cert-lightbox-figure">
+      <img id="certLightboxImg" alt="">
+      <figcaption id="certLightboxCaption"></figcaption>
+    </figure>
+  </div>
+
+  <script defer src="script.js?v=6.6"></script>
   <script defer src="skills_keypad.js"></script>
 </body>
 </html>

@@ -7280,3 +7280,151 @@ body.modal-open {
   width: 31px !important; height: 22px !important;
   transform: translate(-50%, -50%) !important;
 }
+
+/* ==========================================================================
+   Certificates tab: pinned horizontal scroll + full-view lightbox
+   ========================================================================== */
+.cert-pin { position: relative; width: 100%; }
+.cert-sticky {
+  position: sticky;
+  top: max(110px, calc(50vh - 210px));
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  padding: 8px 0 4px;
+}
+.cert-track {
+  display: flex;
+  gap: 22px;
+  width: max-content;
+  padding: 0 2px;
+  will-change: transform;
+}
+.cert-card {
+  flex: 0 0 auto;
+  width: clamp(250px, 29vw, 360px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 14px 18px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: zoom-in;
+  background: rgba(22, 25, 34, 0.58);
+  border: 1.6px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  transition: border-color .3s ease, transform .3s ease;
+}
+.cert-card:hover, .cert-card:focus-visible {
+  border-color: rgba(0, 210, 255, 0.55);
+  transform: translateY(-4px);
+  outline: none;
+}
+.cert-thumb {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  aspect-ratio: 640 / 487;
+}
+.cert-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cert-meta { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+.cert-issuer {
+  font-family: 'Athiti', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #00d2ff;
+}
+.cert-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: .5px;
+  color: #fff;
+  line-height: 1.25;
+}
+.cert-date { font-family: 'Athiti', sans-serif; font-size: 13px; color: #94a3b8; }
+.cert-progress {
+  margin: 22px auto 0;
+  width: min(220px, 50%);
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.cert-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #00d2ff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.cert-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 7, 12, 0.88);
+  opacity: 0;
+  transition: opacity .3s ease;
+  cursor: zoom-out;
+}
+.cert-lightbox[hidden] { display: none; }
+.cert-lightbox.is-open { opacity: 1; }
+.cert-lightbox-figure {
+  margin: 0;
+  max-width: min(1100px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transform: scale(.96);
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1);
+}
+.cert-lightbox.is-open .cert-lightbox-figure { transform: none; }
+.cert-lightbox-figure img {
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  cursor: default;
+}
+.cert-lightbox-figure figcaption {
+  font-family: 'Athiti', sans-serif;
+  font-size: 15px;
+  color: #cbd5e1;
+  text-align: center;
+}
+.cert-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cert-lightbox-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+@media (max-width: 768px) {
+  .cert-sticky { top: max(84px, calc(50vh - 200px)); }
+  .cert-track { gap: 14px; }
+  .cert-card { width: 74vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cert-card, .cert-lightbox, .cert-lightbox-figure { transition: none; }
+}
