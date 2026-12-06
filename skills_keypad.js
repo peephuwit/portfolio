@@ -84,7 +84,7 @@
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1390,9 +1390,18 @@
     let isRendering = false;
     let animFrameId = null;
 
+    // Skip all per-frame work while the keypad is scrolled out of view (loop keeps ticking so it resumes instantly)
+    let keypadOnScreen = true;
+    if (container && 'IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        keypadOnScreen = entries[entries.length - 1].isIntersecting;
+      }, { rootMargin: '100px' }).observe(container);
+    }
+
     function renderLoop() {
       if (!isRendering) return;
       animFrameId = requestAnimationFrame(renderLoop);
+      if (!keypadOnScreen) return;
 
       if (controls) controls.update();
 

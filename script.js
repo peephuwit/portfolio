@@ -3731,11 +3731,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (targetPane) {
           targetPane.classList.add('active');
           if (tabKey === 'projects') {
-            const cards = targetPane.querySelectorAll('.project-card');
-            cards.forEach(card => card.classList.remove('is-visible'));
-            requestAnimationFrame(() => {
-              cards.forEach(card => card.classList.add('is-visible'));
-            });
+            // Show cards straight away when coming back (no re-reveal, keeps the switch instant)
+            targetPane.querySelectorAll('.project-card').forEach(card => card.classList.add('is-visible'));
           }
         }
         if (tabKey === 'tech-stack') {
